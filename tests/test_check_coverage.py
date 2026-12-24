@@ -11,12 +11,15 @@ HEAD = "| No. | Requirement | Test | Result |\n|---|---|---|---|\n"
 
 
 class CheckCoverage(unittest.TestCase):
-    def run_it(self, coverage, prompt=PROMPT, args=None):
+    def run_it(self, coverage, prompt=PROMPT, args=None, extra=None):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "tests").mkdir()
             (root / "tests/test_x.py").write_text(TESTS)
             (root / "tests/test_y.py").write_text("def test_c():\n    pass\n")
+            for name, text in (extra or {}).items():
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_text(text)
             (root / "p.md").write_text(prompt)
             (root / "c.md").write_text(coverage)
             r = subprocess.run([sys.executable, str(SCRIPT), "--root", d, *(args or ["--prompt", str(root / "p.md")]),
@@ -27,6 +30,14 @@ class CheckCoverage(unittest.TestCase):
         code, out = self.run_it(HEAD + "| 1 | One | `tests/test_x.py` · `test_a` | verified |\n| 2-3 | Rest | `test_b` | verified |\n")
         self.assertEqual(code, 0, out)
         self.assertIn("3 requirements (1-3); 3 cite a test", out)
+
+    def test_unusual_test_file_name(self):
+        row = HEAD + "| 1 | One | `checks/check_z.py` · `test_z` | ok |\n| 2-3 | Rest | `test_z` | ok |\n"
+        code, out = self.run_it(row, extra={"checks/check_z.py": "class Z:\n    def test_z(self):\n        pass\n"})
+        self.assertEqual(code, 0, out)
+        code, out = self.run_it(row, extra={"checks/check_z.py": "def test_other():\n    pass\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("missing test test_z", out)
 
     def test_missing_row(self):
         code, out = self.run_it(HEAD + "| 1 | One | `test_a` | ok |\n| 3 | Three | `test_b` | ok |\n")

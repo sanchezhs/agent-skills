@@ -77,19 +77,26 @@ Run its own tests with `python3 -m unittest discover -s tests`.
 
 ## What has been tested
 
-So far, only small trials: a toy project, two tasks (listing design decisions and writing a phase prompt), two models, and two or three runs of each, judged by hand. Treat the results as hints, not as a benchmark.
+Small trials, judged with hidden tests where possible and by hand elsewhere. Treat the results as hints, not as a benchmark. The main round used one model (GLM), two toy projects that were not used while writing the skill, and three runs of each case with and without it.
 
-- **Phase prompts, stronger model (GLM):** clearly better with the skill. It caught false data planted in the progress file, kept an undecided question open and found design gaps. It also took several times longer.
-- **Phase prompts, faster model (Step):** not reliable, even with the skill. The prompts contained contradictory rules, and the skill was not always triggered.
-- **Design decisions:** mixed. The answers were easier to reply to, but the recommendations were not consistently better.
-- **Coverage checker:** has its own tests, and was also run on four real coverage tables with 74 to 220 requirements.
+- **Phase prompts:** better with the skill. All 6 had the right starting commit and test count and left the undecided question to the user. Without it, none gave the test count and one made the decision itself. They took about seven times longer to write (median 5 minutes against under 1).
+- **Resulting code:** no measurable difference. Both groups passed 121 of 123 hidden checks. The phases took about twice as long with the skill, one never finished because its review step stalled twice, and one stopped to ask three design questions.
+- **Independent reviews:** they found real money bugs in two runs, but missed bugs in two others. One of those, an approved rule that stopped working when the data was changed from another process, appeared in two of the three runs with the skill and in none without it.
+- **Empty repo:** with the skill, the agent asked about needs first (2 of 2). Without it, it built an app without asking (2 of 2).
+- **Design decisions:** a draw. The skill was picked up on its own in 2 of 3 runs.
+- **Small changes:** the skill stayed out of the way (3 of 3).
+- **A faster, weaker model (Step):** not reliable for writing phase prompts, even with the skill.
 
 Not tested yet:
 
-- Running a complete phase, including the independent reviews.
-- Setting up a project and proposing architectures.
-- Whether better prompts lead to better code.
+- Large features over several phases, which is what the skill is for.
+- The architecture proposals that follow the first questions.
+- Reviews by a different model from the one that wrote the code.
 
 Some of the instructions were changed after these trials and have not been tested again.
 
 Reports of what works and what does not are welcome in the [issues](https://github.com/sanchezhs/agent-skills/issues).
+
+## License
+
+[Apache License 2.0](LICENSE). You may use, change and share this work, including commercially. If you distribute it or something based on it, keep the credit in [NOTICE](NOTICE) and say which files you changed.

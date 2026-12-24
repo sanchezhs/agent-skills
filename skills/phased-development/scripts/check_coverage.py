@@ -21,6 +21,7 @@ from pathlib import Path
 CODE_EXT = "gd|py|js|jsx|ts|tsx|mjs|cjs|go|rs|java|kt|cs|rb|php|swift|c|cc|cpp|h|hpp|lua|ex|exs|scala|dart|sh"
 FILE_RE = re.compile(rf"[\w./@-]*\w\.(?:{CODE_EXT})\b")
 TEST_RE = r"\b(?:test_\w+|Test[A-Z]\w*|test[A-Z]\w*|\w+_test)\b"
+TEST_DEF = re.compile(r"^\s*(?:async\s+)?(?:def|func|function|fn)\s+test_\w+\s*\(", re.M)
 ID_HEADER = re.compile(r"^(n|nº|n°|no|num|number|número|#|id|req\w*|enunciado)\b|^#$", re.I)
 RESULT_HEADER = re.compile(r"^(result|resultado|status|estado)", re.I)
 REQ_WORD = re.compile(r"requirement|requisito", re.I)
@@ -101,7 +102,14 @@ def project_files(root):
 class Code:
     def __init__(self, root):
         self.root, self.files, self.cache = root.resolve(), project_files(root), {}
-        self.tests = [f for f in self.files if re.search("test|spec", str(f.relative_to(self.root)), re.I)]
+        # Some projects name test files differently (check_*.py), so their content counts too.
+        self.tests = [f for f in self.files if re.search("test|spec", str(f.relative_to(self.root)), re.I)
+                      or TEST_DEF.search(self.read(f))]
+
+    def read(self, path):
+        if path not in self.cache:
+            self.cache[path] = path.read_text(encoding="utf-8", errors="replace")
+        return self.cache[path]
 
     def find_file(self, cited, doc):
         for base in (doc.parent, self.root):
@@ -112,11 +120,9 @@ class Code:
         return [f for f in self.files if str(f).endswith(tail)]
 
     def defines(self, path, name):
-        if path not in self.cache:
-            self.cache[path] = path.read_text(encoding="utf-8", errors="replace")
         n = re.escape(name)
         return re.search(rf"^(?!\s*(?:#|//))[^\n]*(?:\b(?:func|def|function|fn|fun|void|class|sub)\s+(?:\([^)]*\)\s*)?{n}\b"
-                         rf"|[\"']{n}[\"']|\b{n}\s*(?:\(\)\s*\{{|=\s*(?:async\s*)?\())", self.cache[path], re.M)
+                         rf"|[\"']{n}[\"']|\b{n}\s*(?:\(\)\s*\{{|=\s*(?:async\s*)?\())", self.read(path), re.M)
 
 
 def aliases(text):

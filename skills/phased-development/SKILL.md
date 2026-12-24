@@ -46,5 +46,6 @@ Each fact lives in one place; other documents link to it.
 - **Approved decisions stand.** If two conflict, the most recent and specific one wins. If the code contradicts the design, it may be a defect: do not turn it into a decision.
 - **Nothing is invented.** Check data, sources, results, SHAs and reviews. If something is not recorded, write that.
 - **Keep statuses distinct:** designed, implemented, verified, awaiting calibration, known limitation. Code existing does not mean the work is finished.
+- **A denied command is an answer.** Do not look for another way to run it, such as a copy of the script or a subagent. Use a check that is allowed, or report that the step was not done.
 - **Leave other people's work alone.** Local changes that are not yours stay out of the commit and are not deleted.
 - **The repo's rules win.** If `AGENTS.md`, `CLAUDE.md` or another project rule contradicts this skill, follow the project.
